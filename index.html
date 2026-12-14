@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>征途 · 长征精神主题班集体活动</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="wrap">
+
+  <!-- ========== 头部 ========== -->
+  <header class="hero">
+    <div class="hero-top">
+      <div class="eyebrow"><span class="star">★</span> 长征精神主题班集体活动 · 兰州大学 2026 级环境科学与工程</div>
+      <div class="badge">演示原型 · 模拟数据</div>
+    </div>
+
+    <h1>征途</h1>
+    <p class="sub">1934 — 1936 · 以里程丈量精神，以坚持致敬坚持</p>
+
+    <div class="totalbar">
+      <div class="big">
+        <span class="num" id="heroKm">—</span><span class="unit">km</span>
+        <span class="of">全班累计行程 · 目标 <b id="goalKm">12,500</b> km · 已完成 <b id="heroPct">—</b></span>
+      </div>
+      <div class="ribbon" id="ribbon"></div>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><b id="s1">—</b><span id="s1n">本月达标 人次</span></div>
+      <div class="stat"><b id="s2">—</b><span id="s2n">已抵达节点</span></div>
+      <div class="stat"><b id="s3">—</b><span id="s3n">宿舍人均累计</span></div>
+    </div>
+
+    <div class="today" id="today"></div>
+  </header>
+
+  <!-- ========== 路线 ========== -->
+  <section class="sec">
+    <div class="sechead">
+      <div>
+        <div class="kicker">THE ROUTE</div>
+        <h2>我们走到哪了<span class="thin">沿中央红军长征真实路线</span></h2>
+      </div>
+      <div class="next" id="nextNode"></div>
+    </div>
+
+    <div class="mapcard">
+      <svg id="map" viewBox="0 0 1200 720" preserveAspectRatio="xMidYMid meet" role="img" aria-label="长征路线进度图"></svg>
+      <div class="maplg">
+        <span><i class="lg-done"></i>已抵达</span>
+        <span><i class="lg-wait"></i>未抵达</span>
+        <span><i class="lg-now"></i>当前位置</span>
+        <span><i class="lg-star">★</i>重大节点</span>
+      </div>
+    </div>
+    <p class="note">路线取自国家地理信息公共服务平台「图步长征路」公开数据；节点按真实经纬度落点，进度按班级累计里程折算。</p>
+  </section>
+
+  <!-- ========== 节点卡片 ========== -->
+  <section class="sec">
+    <div class="sechead">
+      <div>
+        <div class="kicker">NODE CARDS</div>
+        <h2><b id="cardCnt">30</b> 张节点名片<span class="thin">点开看这一站发生了什么</span></h2>
+      </div>
+    </div>
+    <div class="tlbar">
+      <div class="tlhint">← 按住左右拖动 · 点击卡片看这一站的详情 →</div>
+      <div class="tlbtns"><button class="tlb" id="tlPrev" aria-label="上一站">‹</button><button class="tlb" id="tlNext" aria-label="下一站">›</button></div>
+    </div>
+    <div class="tl" id="cards"></div>
+    <p class="note">每条史料为史实陈述，来源见详情页底部；艺术图为木刻版画风绘制，非档案照片。</p>
+  </section>
+
+  <!-- ========== 我的 ========== -->
+  <section class="sec">
+    <div class="sechead">
+      <div>
+        <div class="kicker">ME</div>
+        <h2>我的这一格<span class="thin">选一次，下次自动保存</span></h2>
+      </div>
+      <select id="meSelect" aria-label="选择本人"></select>
+    </div>
+    <div class="minecard" id="mine"></div>
+  </section>
+
+  <!-- ========== 个人足迹 ========== -->
+  <section class="sec">
+    <div class="sechead">
+      <div>
+        <div class="kicker">FOOTPRINTS</div>
+        <h2><b id="barCnt">34</b> 条足迹<span class="thin">每条长度 = 个人累计里程，颜色 = 宿舍</span></h2>
+      </div>
+    </div>
+    <div class="bars" id="bars"></div>
+    <div class="chips" id="chips"></div>
+  </section>
+
+  <!-- ========== 榜单 ========== -->
+  <section class="sec two">
+    <div class="panel">
+      <h3>宿舍人均里程<span class="thin">比人均，不比总量 · 每舍至少 3 人参与排名</span></h3>
+      <div id="dormList"></div>
+      <div id="dormNote" class="thin" style="margin-top:8px;font-size:12px;line-height:1.6"></div>
+    </div>
+    <div class="panel">
+      <h3>个人前十<span class="thin">累计里程</span></h3>
+      <div id="topList"></div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="fl" id="updated">—</div>
+    <div class="fl2">
+      本页为演示原型：人员姓名与里程为模拟数据；路线为公开地图数据，节点坐标为真实地点；
+      艺术插图为程序绘制。正式使用时请以班级真实台账为准。
+    </div>
+    <div class="fl3">不设截止日期、不增加任何额外跑量；截图或另存长图即可用于班级宣传。</div>
+  </footer>
+</div>
+
+<div class="modal" id="modal" hidden>
+  <div class="mask" data-close></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-label="节点详情">
+    <button class="x" data-close aria-label="关闭">×</button>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<script src="geo.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
