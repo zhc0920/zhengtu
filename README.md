@@ -76,6 +76,18 @@
 
 > Netlify 也可用（把 7 个文件拖到 app.netlify.com 的 Deploys 页面即可），但本机新注册账号触发过自动风控；GitHub Pages 先跑起来更省事。
 
+**站点当前已上线**：`https://zhc0920.github.io/zhengtu/`（仓库 `zhc0920/zhengtu`，二维码见 `D:\DSH\征途-二维码.png`）。
+
+**绑定自定义域名（可选，买了域名再做）**：
+1. 买域名：阿里云/腾讯云（`.com` 约 60—80 元/年，国内注册商要求域名实名，但不要求 ICP 备案）或 Cloudflare Registrar（成本价，需绑卡）。**Hosting 在 GitHub Pages（国外），不需要 ICP 备案**。
+2. 在 GitHub 仓库 **Settings → Pages → Custom domain** 填你的域名（例如 `zhengtu.example.com`）→ Save；GitHub 会自动在仓库里建一个 `CNAME` 文件。
+3. 去域名 DNS 后台加记录：
+   - 根域（`example.com`）：`A` 记录指向 `185.199.108.153`、`185.199.109.153`、`185.199.110.153`、`185.199.111.153`；
+   - `www`：`CNAME` 指向 `zhc0920.github.io`；
+   - 子域（`zhengtu.example.com`）：直接 `CNAME` 到 `zhc0920.github.io`。
+4. 等 DNS 生效（几分钟到 24 小时），回 Pages 页面勾选 **Enforce HTTPS**（证书自动签发）。
+5. 生效后地址变成 `https://你的域名/`，重新生成二维码即可；旧的 `github.io` 地址一般会自动跳转到新域名。
+
 ---
 
 ## 四、口径与说明（对外解释时用）
