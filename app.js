@@ -735,22 +735,17 @@
     var room = DATA.students.filter(function (x) { return x.dorm === s.dorm; });
     var roomRank = room.slice().sort(function (a, b) { return b.km - a.km; }).findIndex(function (x) { return x.name === s.name; }) + 1;
     var roomSum = room.reduce(function (a, b) { return a + b.km; }, 0);
-    var days = "";
-    for (var i = 0; i < 15; i++) {
-      var ok = s.days.indexOf(i) >= 0;
-      days += '<i class="' + (ok ? "ok" : "") + '">' + (i + 1) + '</i>';
-    }
     var avgAll = total / DATA.students.length;
     $("#mine").innerHTML =
       '<div class="minehead"><b>' + s.name + '</b><span>' + s.dorm + ' 舍 · ' + (s.sex || "") + '生宿舍' + (s.team ? ' · ' + s.team + '训练' : '') + '</span>' +
       '<span class="rm">班级排名 ' + rank + ' / ' + DATA.students.length + '</span></div>' +
-      '<div class="daygrid">' + days + '</div>' +
+      
       '<div class="minegrid">' +
       '<div class="mb"><b>' + fmt(s.km) + '</b><span>累计里程 km</span><small>全班人均 ' + avgAll.toFixed(1) + ' km</small></div>' +
       '<div class="mb"><b>' + roomRank + ' / ' + room.length + '</b><span>宿舍内排名</span><small>' + s.dorm + ' 舍人均 ' + (roomSum / room.length).toFixed(1) + ' km</small></div>' +
       '<div class="mb"><b>' + (s.km / TOTAL * 100).toFixed(1) + '%</b><span>个人占全程</span><small>全程 ' + fmt(TOTAL) + ' km</small></div>' +
       '</div>' +
-      '<div class="minenote">' + (s.month >= 15 ? '第一周期已达标' : '第一周期未达标（低于 15 km）') +
+      '<div class="minenote">' + (s.month >= 15 ? '第一周期已达标' : '第一周期未达标') +
       (s.km > avgAll ? '，比全班人均多 ' + (s.km - avgAll).toFixed(1) + ' km' : '，还差 ' + (avgAll - s.km).toFixed(1) + ' km 达到人均') +
       '。数据每周由体育委员汇总，不额外布置任何跑步任务。</div>';
 
@@ -822,7 +817,7 @@
     $("#topList").innerHTML = top.map(function (s, i) {
       return '<div class="row' + (i === 0 ? " top1" : "") + '"><span class="dot" style="background:' + (DORM_C[s.dorm] || "#C9BBA3") + '"></span>' +
         '<span class="nm">' + s.name + (s.team ? '<em class="tm">校队</em>' : '') + '</span><span class="bar"><i style="width:' + (s.km / tmax * 100) + '%;background:' + (DORM_C[s.dorm] || "#C9BBA3") + '"></i></span>' +
-        '<span class="vv">' + s.km + ' km</span></div>';
+        '<span class="vv">' + (Math.round(s.km * 10) / 10).toFixed(1) + ' km</span></div>';
     }).join("");
   }
 
