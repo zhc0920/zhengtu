@@ -1,4 +1,4 @@
-/* 征途 · 逻辑 */
+﻿/* 征途 · 逻辑 */
 (function () {
   "use strict";
 
@@ -26,17 +26,19 @@
     "王照懿": "18-121", "刘天歌": "17-104"
   };
 
+  var KM = {"聂哲坚":25.060,"徐皖欣":40.700,"何勇":38.700,"卢科含":15.916,"郑予畅":15.531,"唐瑞霖":15.000,"张浩程":19.077,"赵钰":30.000,"李宸君":23.090,"成贤哲":26.051,"杨雨宸":7.793,"俞海涛":27.004,"孟万梅":30.079,"张依玲":25.301,"王浩民":40.000,"黄政胜":36.000,"黄嘉芮":19.000,"李尚恒":15.000,"刘昱彤":15.000,"崔雅璐":22.531,"胡汉涛":22.500,"马汶":39.088,"薛志宇":22.438,"约麦尔江":18.552,"刘泽":20.865,"梁梦涵":21.297,"陆瑞杰":19.264,"任冉":25.955,"赵若希":15.000,"李师":30.134,"次旺顿珠":15.000,"郭昊宇":9.649,"王照懿":18.825,"刘天歌":43.170};
+  var MO = {"聂哲坚":0,"徐皖欣":15,"何勇":15,"卢科含":15,"郑予畅":15,"唐瑞霖":15,"张浩程":0,"赵钰":15,"李宸君":15,"成贤哲":15,"杨雨宸":0,"俞海涛":15,"孟万梅":15,"张依玲":15,"王浩民":15,"黄政胜":15,"黄嘉芮":15,"李尚恒":15,"刘昱彤":15,"崔雅璐":15,"胡汉涛":15,"马汶":15,"薛志宇":15,"约麦尔江":15,"刘泽":0,"梁梦涵":15,"陆瑞杰":0,"任冉":15,"赵若希":15,"李师":15,"次旺顿珠":15,"郭昊宇":0,"王照懿":15,"刘天歌":15};
+  var TEAM = {"郑予畅":"校队","唐瑞霖":"校队","李尚恒":"校队","刘昱彤":"校队","约麦尔江":"校队","赵若希":"校队","次旺顿珠":"校队","王照懿":"校队"};
   function buildSample() {
     var st = [];
-    NAMES.forEach(function (name, i2) {
+    NAMES.forEach(function (name) {
       var dorm = DORM_OF[name] || "?";
-      var km = 26 + (i2 * 17) % 24 + (i2 % 7 === 0 ? 12 : 0) + (i2 % 11 === 0 ? 9 : 0);
-      var mo = 6 + (i2 * 13) % 10;
+      var mo = MO[name] || 0;
       var days = [];
-      for (var z = 0; z < 15; z++) if (z < Math.min(15, mo)) days.push(z);
-      st.push({ name: name, dorm: dorm, sex: /^17/.test(dorm) ? "女" : "男", month: mo, km: km, days: days });
+      for (var z = 0; z < Math.min(15, mo); z++) days.push(z);
+      st.push({ name: name, dorm: dorm, sex: /^17/.test(dorm) ? "女" : "男", month: mo, km: KM[name] || 0, days: days, team: TEAM[name] || "" });
     });
-    return { updated: "2026-12-14", month: "2026 年 12 月", students: st };
+    return { updated: "2026-12-28", month: "2026 年 12 月", students: st };
   }
 
   var INLINE = buildSample();
@@ -81,7 +83,7 @@
         var body = c.slice(1), o = {};
         cols.forEach(function (h, i) { o[h] = body[i]; });
         if (!o.name || o.name === "name" || o.name === "姓名") return;
-        out.students.push({ name: o.name, dorm: o.dorm || o["宿舍"] || "", km: +(o.km || 0), month: +(o.month || 0), days: [] });
+        out.students.push({ name: o.name, dorm: o.dorm || o["宿舍"] || "", km: +(o.km || 0), month: +(o.month || 0), days: [], team: o.team || "" });
         return;
       }
       /* 兼容不带 student 前缀的 姓名,宿舍,里程,达标次数 */
@@ -595,8 +597,9 @@
     if (STATIC) { fill.style.width = (total / TOTAL * 100) + "%"; }
     else setTimeout(function () { fill.style.transition = "width 1.1s cubic-bezier(.2,.7,.2,1)"; fill.style.width = (total / TOTAL * 100) + "%"; }, 120);
 
-    $("#s1").textContent = reached + " / " + DATA.students.length;
-    $("#s1n").textContent = "本月达标 · 人次/" + MONTH_GOAL;
+    var doneN = DATA.students.filter(function (s) { return s.month >= MONTH_GOAL; }).length;
+    $("#s1").textContent = doneN + " / " + DATA.students.length;
+    $("#s1n").textContent = "第一周期达标（≥" + MONTH_GOAL + " km）";
     $("#s2").textContent = Math.max(0, countReached(total)) + " / " + G.nodes.length;
     $("#s2n").textContent = "已抵达节点";
     $("#s3").textContent = dormAvg.toFixed(1) + " km";
@@ -739,7 +742,7 @@
     }
     var avgAll = total / DATA.students.length;
     $("#mine").innerHTML =
-      '<div class="minehead"><b>' + s.name + '</b><span>' + s.dorm + ' 舍 · ' + (s.sex || "") + '生宿舍</span>' +
+      '<div class="minehead"><b>' + s.name + '</b><span>' + s.dorm + ' 舍 · ' + (s.sex || "") + '生宿舍' + (s.team ? ' · ' + s.team + '训练' : '') + '</span>' +
       '<span class="rm">班级排名 ' + rank + ' / ' + DATA.students.length + '</span></div>' +
       '<div class="daygrid">' + days + '</div>' +
       '<div class="minegrid">' +
@@ -747,7 +750,7 @@
       '<div class="mb"><b>' + roomRank + ' / ' + room.length + '</b><span>宿舍内排名</span><small>' + s.dorm + ' 舍人均 ' + (roomSum / room.length).toFixed(1) + ' km</small></div>' +
       '<div class="mb"><b>' + (s.km / TOTAL * 100).toFixed(1) + '%</b><span>个人占全程</span><small>全程 ' + fmt(TOTAL) + ' km</small></div>' +
       '</div>' +
-      '<div class="minenote">本月已达标 ' + s.days.length + ' / 15 次' +
+      '<div class="minenote">' + (s.month >= 15 ? '第一周期已达标' : '第一周期未达标（低于 15 km）') +
       (s.km > avgAll ? '，比全班人均多 ' + (s.km - avgAll).toFixed(1) + ' km' : '，还差 ' + (avgAll - s.km).toFixed(1) + ' km 达到人均') +
       '。数据每周由体育委员汇总，不额外布置任何跑步任务。</div>';
 
@@ -818,7 +821,7 @@
     var tmax = top[0].km;
     $("#topList").innerHTML = top.map(function (s, i) {
       return '<div class="row' + (i === 0 ? " top1" : "") + '"><span class="dot" style="background:' + (DORM_C[s.dorm] || "#C9BBA3") + '"></span>' +
-        '<span class="nm">' + s.name + '</span><span class="bar"><i style="width:' + (s.km / tmax * 100) + '%;background:' + (DORM_C[s.dorm] || "#C9BBA3") + '"></i></span>' +
+        '<span class="nm">' + s.name + (s.team ? '<em class="tm">校队</em>' : '') + '</span><span class="bar"><i style="width:' + (s.km / tmax * 100) + '%;background:' + (DORM_C[s.dorm] || "#C9BBA3") + '"></i></span>' +
         '<span class="vv">' + s.km + ' km</span></div>';
     }).join("");
   }
