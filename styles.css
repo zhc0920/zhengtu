@@ -215,6 +215,7 @@ h2 .thin{font-size:12.5px;color:var(--muted2);font-weight:400;letter-spacing:0}
 .panel h3 .thin{font-size:11.5px;color:var(--muted2);font-weight:400}
 .row{display:flex;align-items:center;gap:9px;margin-bottom:9px;font-size:12.5px}
 .row .nm{flex:0 0 92px;color:#5B4E44;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .nm .tm{font-style:normal;font-size:9px;color:#B08D57;border:1px solid #D8C39A;border-radius:3px;padding:0 2px;margin-left:3px;display:inline-block;line-height:1.35}
 .row .bar{flex:1;height:7px;border-radius:4px;background:#F0E9DD;overflow:hidden}
 .row .bar i{display:block;height:100%;border-radius:4px}
 .row .vv{flex:0 0 58px;text-align:right;font-family:var(--num);font-size:11.5px;color:var(--muted)}
