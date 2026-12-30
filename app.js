@@ -642,7 +642,7 @@
       hits = back.length ? [back[back.length - 1]] : [all[all.length - 1]];
       var delay = true;
     }
-    var html = '<div class="tl">历史上的今天</div><div class="tc">';
+    var html = '<div class="tl">长征纪事</div><div class="tc">';
     hits.slice(0, 2).forEach(function (c, i) {
       html += '<div><b>' + c[0].replace("-", " 月 ") + " 日 · " + c[1] + " 年</b>" + c[2] +
         (c[3] ? '<em>' + c[3] + '</em>' : "") + '</div>';
