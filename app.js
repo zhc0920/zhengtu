@@ -5,6 +5,7 @@
   var TOTAL = 12500;
   var MONTH_GOAL = 15;
   var STATIC = /[?&]static/.test(location.search);
+  var DEMO = /[?&]demo=1/.test(location.search);
   var MOBILE = window.innerWidth < 760;
 
   /* ---------------- 数据 ---------------- */
@@ -44,8 +45,15 @@
   var INLINE = buildSample();
   var DATA = null;
 
+  function aliasOf(i) { return "同学 " + (i < 9 ? "0" : "") + (i + 1); }
+  function disp(s) {
+    if (!DEMO) return s.name;
+    var i = DATA.students.indexOf(s);
+    return aliasOf(i < 0 ? 0 : i);
+  }
+
   function loadData() {
-    return fetch("data.csv", { cache: "no-store" }).then(function (r) {
+    return fetch(DEMO ? "data-demo.csv" : "data.csv", { cache: "no-store" }).then(function (r) {
       if (!r.ok) throw new Error("no csv");
       return r.text();
     }).then(parseCsv).catch(function () { return INLINE; });
@@ -98,6 +106,7 @@
       s.days = [];
       for (var z = 0; z < Math.min(15, s.month); z++) s.days.push(z);
     });
+    if (DEMO) out.students.forEach(function (s, i) { s.name = aliasOf(i); });
     return out;
   }
 
@@ -714,14 +723,15 @@
   var ME = null;
   function renderMine(total) {
     var sel = $("#meSelect");
-    sel.innerHTML = DATA.students.map(function (s, i) { return '<option value="' + i + '">' + s.name + "（" + s.dorm + "）</option>"; }).join("");
+    sel.innerHTML = DATA.students.map(function (s, i) { return '<option value="' + i + '">' + (DEMO ? aliasOf(i) : s.name + "（" + s.dorm + "）") + '</option>'; }).join("");
+    var KEY = DEMO ? "zt_me_demo" : "zt_me";
     var saved = 0;
-    try { saved = +localStorage.getItem("zt_me") || 0; } catch (e) { saved = 0; }
+    try { saved = +localStorage.getItem(KEY) || 0; } catch (e) { saved = 0; }
     if (saved >= DATA.students.length) saved = 0;
     sel.value = saved;
     ME = DATA.students[saved];
     sel.onchange = function () {
-      try { localStorage.setItem("zt_me", sel.value); } catch (e) { }
+      try { localStorage.setItem(KEY, sel.value); } catch (e) { }
       ME = DATA.students[+sel.value];
       paintMine(total);
     };
@@ -737,12 +747,14 @@
     var roomSum = room.reduce(function (a, b) { return a + b.km; }, 0);
     var avgAll = total / DATA.students.length;
     $("#mine").innerHTML =
-      '<div class="minehead"><b>' + s.name + '</b><span>' + s.dorm + ' 舍 · ' + (s.sex || "") + '生宿舍' + (s.team ? ' · ' + s.team + '训练' : '') + '</span>' +
+      '<div class="minehead"><b>' + disp(s) + '</b><span>' + (DEMO ? '匿名展示' : s.dorm + ' 舍 · ' + (s.sex || "") + '生宿舍' + (s.team ? ' · ' + s.team + '训练' : '')) + '</span>' +
       '<span class="rm">班级排名 ' + rank + ' / ' + DATA.students.length + '</span></div>' +
       
       '<div class="minegrid">' +
       '<div class="mb"><b>' + fmt(s.km) + '</b><span>累计里程 km</span><small>全班人均 ' + avgAll.toFixed(1) + ' km</small></div>' +
-      '<div class="mb"><b>' + roomRank + ' / ' + room.length + '</b><span>宿舍内排名</span><small>' + s.dorm + ' 舍人均 ' + (roomSum / room.length).toFixed(1) + ' km</small></div>' +
+      (DEMO
+        ? '<div class="mb"><b>' + Math.round(s.km / total * 100) + '%</b><span>占全班总里程</span><small>全班合计 ' + fmt(total) + ' km</small></div>'
+        : '<div class="mb"><b>' + roomRank + ' / ' + room.length + '</b><span>宿舍内排名</span><small>' + s.dorm + ' 舍人均 ' + (roomSum / room.length).toFixed(1) + ' km</small></div>') +
       '<div class="mb"><b>' + (s.km / TOTAL * 100).toFixed(1) + '%</b><span>个人占全程</span><small>全程 ' + fmt(TOTAL) + ' km</small></div>' +
       '</div>' +
       '<div class="minenote">' + (s.month >= 15 ? '第一周期已达标' : '第一周期未达标') +
@@ -764,14 +776,15 @@
       var b = el("i");
       b.dataset.d = s.dorm; b.dataset.n = s.name;
       b.style.height = Math.max(6, s.km / max * 100) + "%";
-      b.style.background = DORM_C[s.dorm] || "#C9BBA3";
-      b.title = s.name + " · " + s.dorm + " · " + s.km + " km";
+      b.style.background = DEMO ? "#A6414E" : (DORM_C[s.dorm] || "#C9BBA3");
+      b.title = disp(s) + " · " + (DEMO ? "" : s.dorm + " · ") + s.km + " km";
       box.appendChild(b);
     });
     $("#barCnt").textContent = arr.length;
 
     var chips = $("#chips");
     var dorms = Array.from(new Set(DATA.students.map(function (s) { return s.dorm; }))).sort();
+    if (DEMO) { chips.innerHTML = ""; chips.style.display = "none"; return; }
     chips.innerHTML = '<button class="on" data-d="all">全部宿舍</button>' +
       dorms.map(function (d) { return '<button data-d="' + d + '">' + d + '</button>'; }).join("");
     chips.onclick = function (e) {
@@ -808,15 +821,15 @@
     if (note) {
       note.textContent = small.length
         ? small.map(function (x) { return x.d + "（" + x.n + " 人）"; }).join("、") +
-          " 人数不足 3 人，人均波动大，不参与排名；蓝色/红色柱子仍包含这些宿舍的同学。"
+          (DEMO ? " 人数不足 3 人，人均波动大，不参与排名。" : " 人数不足 3 人，人均波动大，不参与排名；蓝色/红色柱子仍包含这些宿舍的同学。")
         : "";
     }
 
     var top = DATA.students.slice().sort(function (a, b) { return b.km - a.km; }).slice(0, 10);
     var tmax = top[0].km;
     $("#topList").innerHTML = top.map(function (s, i) {
-      return '<div class="row' + (i === 0 ? " top1" : "") + '"><span class="dot" style="background:' + (DORM_C[s.dorm] || "#C9BBA3") + '"></span>' +
-        '<span class="nm">' + s.name + (s.team ? '<em class="tm">校队</em>' : '') + '</span><span class="bar"><i style="width:' + (s.km / tmax * 100) + '%;background:' + (DORM_C[s.dorm] || "#C9BBA3") + '"></i></span>' +
+      return '<div class="row' + (i === 0 ? " top1" : "") + '"><span class="dot" style="background:' + (DEMO ? "#A6414E" : (DORM_C[s.dorm] || "#C9BBA3")) + '"></span>' +
+        '<span class="nm">' + disp(s) + (s.team ? '<em class="tm">校队</em>' : '') + '</span><span class="bar"><i style="width:' + (s.km / tmax * 100) + '%;background:' + (DEMO ? "#A6414E" : (DORM_C[s.dorm] || "#C9BBA3")) + '"></i></span>' +
         '<span class="vv">' + (Math.round(s.km * 10) / 10).toFixed(1) + ' km</span></div>';
     }).join("");
   }
@@ -852,6 +865,8 @@
       renderMine(total);
       renderBars(total);
       renderBoards();
+      if (DEMO) { var bd = document.querySelector(".badge"); if (bd) bd.textContent = "匿名展示 · 编号代替姓名"; }
+      if (DEMO) { var bs = $("#barSub"); if (bs) bs.textContent = "每条长度 = 个人累计里程（已隐藏宿舍归属）"; }
       $("#updated").textContent = "最后更新 " + (DATA.updated || "—") + " · 台账由体育委员每周汇总，本页自动读取";
 
       /* 手机标签重绘 */
